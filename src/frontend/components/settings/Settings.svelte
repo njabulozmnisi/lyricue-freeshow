@@ -36,6 +36,22 @@
     }
 
     let showMore = false
+
+    // LyriCue fork patch — hand off DOM mounting to LyriCue's bootstrapped renderer.
+    // initLyriCueFrontend() (called from frontend/main.ts) installs mountSettingsTab on
+    // window.__lyricue__. The action below calls it with the DOM node + tears down on unmount.
+    function lyricueSettingsRoot(node: HTMLElement) {
+        const lc = (window as any).__lyricue__
+        const unmount = lc?.mountSettingsTab?.(node) as (() => void) | undefined
+        return {
+            destroy() {
+                unmount?.()
+            }
+        }
+    }
+    function lyricueReady(): boolean {
+        return typeof window !== "undefined" && !!(window as any).__lyricue__?.mountSettingsTab
+    }
 </script>
 
 <main>
@@ -78,6 +94,15 @@
             <Theme />
         {:else if tabId === "other"}
             <Other />
+        {:else if tabId === "lyricue"}
+            <!-- LyriCue fork patch — host our settings tab. Real stores are passed in via
+                 the lyricueSettingsRoot helper that initLyriCueFrontend() registers on
+                 window.__lyricue__. See architecture.md §7.1. -->
+            {#if lyricueReady()}
+                <div use:lyricueSettingsRoot></div>
+            {:else}
+                <p style="padding:1rem;color:#888;">LyriCue is not initialised in this build.</p>
+            {/if}
         {/if}
     </div>
 

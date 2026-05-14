@@ -123,6 +123,19 @@ async function startApp() {
 
     createMain()
 
+    // LyriCue fork patch — initialise LyriCue's main-process modules (IPC handlers,
+    // sidecar controller stub, library manager). Dynamic import so an absent @lyricue
+    // package does not break FreeShow's boot. See architecture.md §7.1.
+    // ts-expect-error: FreeShow's tsconfig uses moduleResolution: "node" which can't
+    // resolve our package's `exports` map. The runtime resolves correctly under Node 16+.
+    try {
+        // @ts-ignore -- subpath only resolvable under moduleResolution: nodenext (runtime is fine)
+        const mod = await import("@lyricue/fork/main")
+        if (typeof mod?.initLyriCueMain === "function") await mod.initLyriCueMain()
+    } catch {
+        // LyriCue not present; FreeShow continues as standard.
+    }
+
     // prevent display sleeping
     powerSaveBlockerId = powerSaveBlocker.start("prevent-display-sleep")
 }

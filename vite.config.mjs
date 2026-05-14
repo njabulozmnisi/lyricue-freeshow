@@ -14,7 +14,12 @@ export default defineConfig({
                 // disable A11y warnings (Svelte 5 renamed the codes to a11y_*)
                 if (warning.code.startsWith("a11y_")) return
                 handler(warning)
-            }
+            },
+            // LyriCue fork patch — include the @lyricue/ui components that FreeShow's
+            // own .svelte files import directly via vite-plugin-svelte's compile path.
+            // Components mounted dynamically via JS (Settings tab, first-run wizard)
+            // don't need to be listed here.
+            include: ["src/**/*.svelte", "../../../packages/ui/src/KaraokeOutput.svelte"]
         })
     ],
     root: production ? "." : "public",

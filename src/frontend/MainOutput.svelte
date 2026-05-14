@@ -10,6 +10,9 @@
     import { currentWindow, livePrepare, outputs, special, styles } from "./stores"
     import { hideDisplay } from "./utils/common"
     import { send } from "./utils/request"
+    // LyriCue fork patch — host karaoke output rendering via the LyriCue UI component.
+    // See architecture.md §7.2.
+    import { KaraokeOutput } from "@lyricue/ui"
 
     $: outputId = Object.keys($outputs)[0]
 
@@ -57,7 +60,10 @@
         </div>
     {/if}
 
-    {#if $outputs[outputId]?.stageOutput}
+    {#if $outputs[outputId]?.karaokeMode}
+        <!-- LyriCue fork patch — karaoke rendering surface. See architecture.md §7.2. -->
+        <KaraokeOutput {outputId} />
+    {:else if $outputs[outputId]?.stageOutput}
         <StageLayout {outputId} stageId={$outputs[outputId].stageOutput} edit={false} />
     {:else if loaded}
         <Output {outputId} style={getStyleResolution(resolution, width, height, "fit")} />
