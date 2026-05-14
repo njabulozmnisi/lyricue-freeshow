@@ -105,6 +105,8 @@
         "vite": "^4.5.14"
     },
     "dependencies": {
+        "@lyricue/core": "*",
+        "@lyricue/ui": "*",
         "@discordjs/opus": "^0.10.0",
         "@googleapis/drive": "^8.16.0",
         "@sentry/electron": "^7.3.0",

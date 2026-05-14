@@ -19,7 +19,13 @@ export default defineConfig({
                 // disable A11y warnings
                 if (warning.code.startsWith("a11y-")) return
                 handler(warning)
-            }
+            },
+            // LyriCue fork patch — include only the @lyricue/ui components that FreeShow's
+            // own .svelte files import directly. Components mounted via JS (the Settings
+            // tab, the first-run wizard) don't need to be in this include list and would
+            // pull in @lyricue/core imports svelte-check can't resolve under FreeShow's
+            // tsconfig. See architecture.md ADR-17 + STORY-02.2.
+            include: ["src/**/*.svelte", "../../../packages/ui/src/KaraokeOutput.svelte"]
         })
     ],
     root: production ? "." : "public",

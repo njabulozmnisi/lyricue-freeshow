@@ -32,6 +32,9 @@ export interface Output {
     style?: string
     show?: any
     out?: OutData
+    // LyriCue fork patch — marks an output as a karaoke-rendering output. See architecture.md §7.2.
+    karaokeMode?: boolean
+    karaokeShowId?: string
 }
 
 export interface OutData {

@@ -134,9 +134,24 @@ export function shouldOpenReplace() {
     return get(activePage) === "edit" && get(activeEdit) && ((get(activeEdit).type || "show") === "show" || get(activeEdit).type === "overlay" || get(activeEdit).type === "template")
 }
 
+// LyriCue fork patch — when LyriCue's sync engine is active, it takes priority over
+// FreeShow's default handler for the keys it owns (per architecture.md §7.6 + ADR-16).
+// The hook is wired by `lyricueInitFrontend()` (see @lyricue/fork/src/frontend/init).
+let lyricueSyncActiveShortcut: ((e: KeyboardEvent) => boolean) | null = null
+export function setLyricueSyncShortcutHandler(handler: ((e: KeyboardEvent) => boolean) | null) {
+    lyricueSyncActiveShortcut = handler
+}
+
 export function keydown(e: KeyboardEvent) {
     // don't prevent close event
     if (e.key === "F4" && e.altKey) return
+
+    // LyriCue fork patch — give LyriCue's sync engine first dibs on the keys it owns
+    // when sync is engaged. If the handler returns true, the key was consumed.
+    if (lyricueSyncActiveShortcut && lyricueSyncActiveShortcut(e)) {
+        e.preventDefault()
+        return
+    }
 
     if (isOutputWindow()) {
         const currentOut = get(outputs)[Object.keys(get(outputs))[0]]?.out || {}

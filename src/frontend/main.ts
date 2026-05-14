@@ -17,6 +17,15 @@ Sentry.init({
     }
 })
 
+// LyriCue fork patch — initialise LyriCue's renderer-side modules.
+// Dynamic import so an absent @lyricue package (e.g. a partial install during development)
+// does not break the FreeShow boot. The init is a no-op if LyriCue isn't installed.
+// See architecture.md §7.1 ("Files Touched in FreeShow Core").
+// @ts-ignore -- subpath only resolvable under moduleResolution: nodenext (runtime is fine)
+import("@lyricue/fork/frontend").then((m) => m.initLyriCueFrontend?.()).catch(() => {
+    // LyriCue not present; FreeShow continues as standard.
+})
+
 const app = new App({ target: document.body })
 
 export default app

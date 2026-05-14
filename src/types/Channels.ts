@@ -14,8 +14,10 @@ export const NDI = "NDI"
 export const BLACKMAGIC = "BLACKMAGIC"
 export const AUDIO = "AUDIO"
 export const API_DATA = "API_DATA"
+// LYRICUE — extension channel (LyriCue fork patch, see _bmad-output/architecture.md §6.4)
+export const LYRICUE = "LYRICUE"
 
-export type ValidChannels = "STARTUP" | "MAIN" | "OUTPUT" | "EXPORT" | "REMOTE" | "STAGE" | "CONTROLLER" | "OUTPUT_STREAM" | "CLOUD" | "NDI" | "BLACKMAGIC" | "AUDIO" | "API_DATA"
+export type ValidChannels = "STARTUP" | "MAIN" | "OUTPUT" | "EXPORT" | "REMOTE" | "STAGE" | "CONTROLLER" | "OUTPUT_STREAM" | "CLOUD" | "NDI" | "BLACKMAGIC" | "AUDIO" | "API_DATA" | "LYRICUE"
 
 export type Data = string | DataObject
 export interface DataObject {
