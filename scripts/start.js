@@ -27,22 +27,28 @@ preBuild.on("close", (code) => {
         process.exit(code)
     }
 
-    console.log("Pre-build complete, building server files...")
+    // Skip the optional server-bundle build when FREESHOW_SKIP_SERVERS=1 is set.
+    // The "servers" here are the web-remote control surfaces (remote/stage/controller/
+    // output_stream Svelte apps); the desktop Electron app boots without them.
+    // LyriCue's fork-mode boot only needs the main Electron app + the frontend Vite dev
+    // server; skipping the optional server bundles avoids the workspace-hoisting
+    // resolution failure for @sveltejs/vite-plugin-svelte that the server vite config
+    // hits in this monorepo layout.
+    const skipServers = process.env.FREESHOW_SKIP_SERVERS === "1"
+    if (skipServers) {
+        console.log("Pre-build complete, skipping server-files build (FREESHOW_SKIP_SERVERS=1)")
+    } else {
+        console.log("Pre-build complete, building server files...")
+    }
 
-    // Build server files first
-    const buildServers = spawn("node", ["scripts/vite/createServerFiles.js"], {
-        stdio: "inherit",
-        shell: false,
-        env: { ...process.env, NODE_ENV: "development" }
-    })
-
-    buildServers.on("close", (serverCode) => {
+    const continueAfterServers = (serverCode) => {
         if (serverCode !== 0) {
             console.error("Server build failed")
             process.exit(serverCode)
         }
 
-        console.log("Server files built, starting development servers...")
+        if (!skipServers) console.log("Server files built, starting development servers...")
+        else console.log("Skipping server-files watch; starting Vite + Electron only.")
 
         // Start Vite
         const vite = spawn("npx", ["vite"], {
@@ -51,12 +57,14 @@ preBuild.on("close", (code) => {
             env: process.env
         })
 
-        // Start server watch mode
-        const serverWatch = spawn("node", ["scripts/vite/watchServers.js"], {
-            stdio: "inherit",
-            shell: false,
-            env: process.env
-        })
+        // Start server watch mode (only when servers were built)
+        const serverWatch = skipServers
+            ? null
+            : spawn("node", ["scripts/vite/watchServers.js"], {
+                  stdio: "inherit",
+                  shell: false,
+                  env: process.env
+              })
 
         // Start Electron build and watch
         setTimeout(() => {
@@ -76,16 +84,29 @@ preBuild.on("close", (code) => {
             console.error("Failed to start Vite:", err)
         })
 
-        serverWatch.on("error", (err) => {
-            console.error("Failed to start server watch:", err)
-        })
+        if (serverWatch) {
+            serverWatch.on("error", (err) => {
+                console.error("Failed to start server watch:", err)
+            })
+        }
 
         // Handle process termination
         process.on("SIGINT", () => {
             console.log("\nShutting down development servers...")
             vite.kill()
-            serverWatch.kill()
+            if (serverWatch) serverWatch.kill()
             process.exit(0)
         })
-    })
+    }
+
+    if (skipServers) {
+        continueAfterServers(0)
+    } else {
+        const buildServers = spawn("node", ["scripts/vite/createServerFiles.js"], {
+            stdio: "inherit",
+            shell: false,
+            env: { ...process.env, NODE_ENV: "development" }
+        })
+        buildServers.on("close", continueAfterServers)
+    }
 })
